@@ -55,6 +55,7 @@
 import type { GameType } from '~/types/main.types'
 import { invoke } from '@tauri-apps/api/core'
 import { open } from '@tauri-apps/plugin-dialog'
+import { useLauncherUpdate } from '../composables/useLauncherUpdate'
 
 definePageMeta({
 	name: 'Settings',
@@ -64,6 +65,8 @@ definePageMeta({
 
 const settings = useSettingsStore()
 const toast = useToast()
+const launcher = useLauncherUpdate()
+const updateAvailable = computed(() => launcher.updateAvailable.value)
 
 const openStates = ref<Record<GameType, boolean>>({
 	er: false,
@@ -74,14 +77,17 @@ const openStates = ref<Record<GameType, boolean>>({
 	nr: false,
 })
 
-const updateAvailable = inject<boolean>('update-available')
-
 async function gamePickerPathResult(game: GameType) {
 	return await open({
 		canCreateDirectories: false,
 		directory: false,
 		multiple: false,
-		filters: [{ extensions: ['exe'], name: EXE_FILENAME[game] }],
+		filters: [
+			{
+				extensions: ['exe'],
+				name: EXE_FILENAME[game],
+			},
+		],
 		pickerMode: 'document',
 		title: `Select ${EXE_FILENAME[game]}.exe`,
 	})
@@ -143,7 +149,9 @@ function normalizeBasePath(rawPath: string) {
 	}
 	else {
 		const pathSeparator = '\\'
-		basePath = rawPath.endsWith('\\') ? rawPath : `${rawPath}\\`
+		basePath = rawPath.endsWith('\\')
+			? rawPath
+			: `${rawPath}\\`
 		basePath = `${basePath.substring(0, basePath.lastIndexOf(pathSeparator) + 1)}`
 	}
 	console.log('Base Path: ', basePath)

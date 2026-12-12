@@ -73,7 +73,9 @@ export const useSettingsStore = defineStore('settings', () => {
 			return modpackDirs.value[game][params.modpackId] ?? ''
 		}
 		else {
-			const basePath = installIndex === -1 ? baseDirs.value[game] : additionalInstalls.value[game].at(installIndex)?.path ?? ''
+			const basePath = installIndex === -1
+				? baseDirs.value[game]
+				: additionalInstalls.value[game].at(installIndex)?.path ?? ''
 			if (params.folder === 'base' || (DIRECT_PATH_GAMES.has(game) && params.folder === 'game')) {
 				return basePath
 			}
@@ -88,7 +90,9 @@ export const useSettingsStore = defineStore('settings', () => {
 	}
 
 	function setBasePath(path: string, game: GameType) {
-		baseDirs.value[game] = path.endsWith('\\') ? path : `${path}\\`
+		baseDirs.value[game] = path.endsWith('\\')
+			? path
+			: `${path}\\`
 	}
 
 	function setModpackPath(path: string, game: GameType, modpackId: string) {
@@ -99,7 +103,9 @@ export const useSettingsStore = defineStore('settings', () => {
 		if (additionalInstalls.value[game].some(i => i.path === path)) {
 			return
 		}
-		const normalizedPath = path.endsWith('\\') ? path : `${path}\\`
+		const normalizedPath = path.endsWith('\\')
+			? path
+			: `${path}\\`
 		const newIdx = additionalInstalls.value[game].push({ path: normalizedPath, version: '...' }) - 1
 		const filepath = joinPath(normalizedPath, 'Game', 'regulation.bin')
 		console.log(filepath)

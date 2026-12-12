@@ -29,7 +29,9 @@ const SEAMLESS_DLL_FILENAME: Record<GameType, string> = {
 }
 
 function getSeamlessPath(game: GameType) {
-	const base = `../../../${DIRECT_PATH_GAMES.has(game) ? '' : 'Game/'}SeamlessCoop/`
+	const base = `../../../${DIRECT_PATH_GAMES.has(game)
+		? ''
+		: 'Game/'}SeamlessCoop/`
 	return `${base}${SEAMLESS_DLL_FILENAME[game]}`
 }
 
@@ -71,13 +73,15 @@ function getStore(game: GameType) {
 						id: MODPACK_IDS.ER_CONVERGENCE,
 						name: 'The Convergence ER',
 						isInstalled: () => exists(settings.getPath({ modpackId: MODPACK_IDS.ER_CONVERGENCE })),
-						launchConfigs: [{
-							id: PROFILE_IDS.ER_CONVERGENCE,
-							name: '',
-							batPath: 'Start_Convergence.bat',
-							getCurrentVersion: () => readTextFile(`${settings.getPath({ folder: 'base' })}ConvergenceER/version.txt`),
-							getLatestVersion: () => $fetch('https://raw.githubusercontent.com/The-Convergence-Team/ConvergenceER-Public/refs/heads/main/DownloaderContent/version.txt'),
-						}],
+						launchConfigs: [
+							{
+								id: PROFILE_IDS.ER_CONVERGENCE,
+								name: '',
+								batPath: 'Start_Convergence.bat',
+								getCurrentVersion: () => readTextFile(`${settings.getPath({ folder: 'base' })}ConvergenceER/version.txt`),
+								getLatestVersion: () => $fetch('https://raw.githubusercontent.com/The-Convergence-Team/ConvergenceER-Public/refs/heads/main/DownloaderContent/version.txt'),
+							},
+						],
 					},
 				]
 			}
@@ -89,11 +93,13 @@ function getStore(game: GameType) {
 						name: 'The Convergence DS3',
 						isInstalled: () => exists(settings.getPath({ modpackId: MODPACK_IDS.DS3_CONVERGENCE })),
 						getCurrentVersion: () => readTextFile(`${settings.getPath({ modpackId: MODPACK_IDS.DS3_CONVERGENCE })}/version.txt`),
-						launchConfigs: [{
-							id: PROFILE_IDS.DS3_CONVERGENCE,
-							name: '',
-							batPath: 'Start_Convergence.bat',
-						}],
+						launchConfigs: [
+							{
+								id: PROFILE_IDS.DS3_CONVERGENCE,
+								name: '',
+								batPath: 'Start_Convergence.bat',
+							},
+						],
 					},
 				]
 			}
@@ -104,7 +110,9 @@ function getStore(game: GameType) {
 			modpacks.value.flatMap(modpack =>
 				modpack.launchConfigs.map(config => ({
 					id: config.id,
-					name: config.name ? `${modpack.name} (${config.name})` : modpack.name,
+					name: config.name
+						? `${modpack.name} (${config.name})`
+						: modpack.name,
 					mod_ids: [config.id],
 					locked: true,
 					modpackId: modpack.id,
@@ -114,7 +122,9 @@ function getStore(game: GameType) {
 		)
 
 		const availableProfiles = computed(() => [
-			...(baseProfiles.value ? baseProfiles.value : []),
+			...(baseProfiles.value
+				? baseProfiles.value
+				: []),
 			...modpackProfiles.value,
 			...customProfiles.value,
 		])
@@ -160,13 +170,15 @@ function getStore(game: GameType) {
 
 		const allModsFromCurrentProfile = computed(() => {
 			return selectedProfile.value?.modpackId
-				? [{
-						id: selectedProfile.value.modpackId,
-						enabled: true,
-						mod_type: 'EXTERNAL',
-						name: '',
-						path: '',
-					}]
+				? [
+						{
+							id: selectedProfile.value.modpackId,
+							enabled: true,
+							mod_type: 'EXTERNAL',
+							name: '',
+							path: '',
+						},
+					]
 				: allMods.value.filter(mod =>
 						selectedProfile.value?.mod_ids.includes(mod.id),
 					)

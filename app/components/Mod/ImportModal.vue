@@ -12,14 +12,16 @@
 				<div v-for="path in paths" :key="path">
 					<div class="flex">
 						<span>{{ path }}</span>
-						<UButton label="Remove" :disabled="importRunning" @click="() => { paths = paths.filter(p => p !== path) }" />
+						<UButton label="Remove" :disabled="importRunning"
+							@click="() => { paths = paths.filter(p => p !== path) }" />
 					</div>
 					<div class="flex my-2">
 						<span class="mr-4">Name: </span>
 						<UInput v-model="names[path.split('/').at(-1) ?? '']" />
 					</div>
 					<div class="mb-4">
-						<UProgress :max="progressStates[path]?.max ?? 4" :model-value="progressStates[path]?.current ?? 0" />
+						<UProgress :max="progressStates[path]?.max ?? 4"
+							:model-value="progressStates[path]?.current ?? 0" />
 					</div>
 				</div>
 			</div>
@@ -62,8 +64,15 @@ async function handleImport() {
 				continue
 			}
 			currentImportPath.value = file_path
-			const result = await invoke<{ path: string, mod_type: ModType }>('import_mod', { filepath: file_path, launcher_dir: settings.getPath({ folder: 'launcherBase' }) })
-			const mod_id = result.path.split(result.path.includes('\\') ? '\\' : '/').at(result.mod_type === 'ME_DLL' ? -2 : -1) ?? ''
+			const result = await invoke<{ path: string, mod_type: ModType }>('import_mod', {
+				filepath: file_path,
+				launcher_dir: settings.getPath({ folder: 'launcherBase' }),
+			})
+			const mod_id = result.path.split(
+				result.path.includes('\\') ? '\\' : '/',
+			).at(
+				result.mod_type === 'ME_DLL' ? -2 : -1,
+			) ?? ''
 			console.log(result)
 			if (result.mod_type === 'DUPLICATE') {
 				if (store.value.allMods.some(m => m.path === result.path)) {
