@@ -56,6 +56,12 @@ export const useSettingsStore = defineStore('settings', () => {
 
 	const test = ref('test')
 
+	const enableAutoUpdates = ref(false)
+
+	function toggleAutoUpdates() {
+		enableAutoUpdates.value = !enableAutoUpdates.value
+	}
+
 	function isBasePathSet(game?: GameType) {
 		return baseDirs.value[game ?? currentGame.value].length > 5
 	}
@@ -80,12 +86,15 @@ export const useSettingsStore = defineStore('settings', () => {
 		}
 		throw new Error('Invalid folder type')
 	}
+
 	function setBasePath(path: string, game: GameType) {
 		baseDirs.value[game] = path.endsWith('\\') ? path : `${path}\\`
 	}
+
 	function setModpackPath(path: string, game: GameType, modpackId: string) {
 		modpackDirs.value[game][modpackId] = path
 	}
+
 	async function addAdditionalInstall(path: string, game: GameType) {
 		if (additionalInstalls.value[game].some(i => i.path === path)) {
 			return
@@ -99,6 +108,7 @@ export const useSettingsStore = defineStore('settings', () => {
 		const version = REGULATION_HASHES[game][hash] ?? 'unknown'
 		additionalInstalls.value[game].at(newIdx)!.version = version
 	}
+
 	function removeAdditionalInstall(path: string, game: GameType) {
 		if (additionalInstalls.value[game].some(i => i.path === path)) {
 			additionalInstalls.value[game] = additionalInstalls.value[game].filter(p => p.path !== path)
@@ -108,6 +118,7 @@ export const useSettingsStore = defineStore('settings', () => {
 		}
 		currentInstallIndex.value = -1
 	}
+
 	return {
 		seamlessReleaseFilename: seamlessErReleaseFilename,
 		getPath,
@@ -122,6 +133,8 @@ export const useSettingsStore = defineStore('settings', () => {
 		addAdditionalInstall,
 		removeAdditionalInstall,
 		currentInstallIndex,
+		enableAutoUpdates,
+		toggleAutoUpdates,
 	}
 })
 

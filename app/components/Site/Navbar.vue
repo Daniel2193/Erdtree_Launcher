@@ -11,21 +11,28 @@
 			}"
 		/>
 		<template #right>
-			<UBadge variant="subtle" class="mx-2">
+			<UTooltip :text="tooltip" />
+			<UBadge variant="subtle" :color="versionColor" class="mx-2">
 				v{{ version }}
 			</UBadge>
-			<USelect :items="items" size="lg" class="w-64" :model-value="currentValue" @update:model-value="handleSelection" />
+			<USelect
+				:items="items" size="lg" class="w-64" :model-value="currentValue"
+				@update:model-value="handleSelection"
+			/>
 		</template>
 	</UHeader>
 </template>
 
 <script lang="ts" setup>
 import type { GameType, SelectItem } from '~/types/main.types'
-import { relaunch } from '@tauri-apps/plugin-process'
-import { check } from '@tauri-apps/plugin-updater'
 
 const settings = useSettingsStore()
 const routes = useRouter().getRoutes()
+
+const launcher = useLauncherUpdate()
+const versionColor = ref<'success' | 'warning' | undefined>('success')
+const tooltip = computed(() => launcher.updateAvailable.value ? 'Update available' : '')
+
 const currentValue = computed(() => `${settings.currentGame}#${settings.currentInstallIndex}`)
 const items = computed<SelectItem[]>(() => {
 	const selectItems: SelectItem[] = []
@@ -46,35 +53,7 @@ function handleSelection(value: string) {
 	settings.currentInstallIndex = Number.parseInt(idx ?? '-1')
 }
 
-const all = routes.sort((a, b) => (a.meta.position as number | undefined ?? -1) - (b.meta.position as number | undefined ?? -1)).map(r => ({ label: r.name as string, icon: r.meta.icon as string, to: r.path }))
+const all = routes.toSorted((a, b) => (a.meta.position as number | undefined ?? -1) - (b.meta.position as number | undefined ?? -1)).map(r => ({ label: r.name as string, icon: r.meta.icon as string, to: r.path }))
 
 const version = await useTauriAppGetVersion()
-
-const contentLength = ref(0)
-const downloadedLength = ref(0)
-try {
-	const update = await check()
-	if (update) {
-		console.log(`Update available: ${update.version} released ${update.date}`)
-		await update.downloadAndInstall((event) => {
-			switch (event.event) {
-			case 'Started':
-				contentLength.value = event.data.contentLength ?? 0
-				console.log(`started downloading ${event.data.contentLength} bytes`)
-				break
-			case 'Progress':
-				downloadedLength.value += event.data.chunkLength
-				console.log(`downloaded ${downloadedLength.value}/${contentLength.value}`)
-				break
-			case 'Finished':
-				console.log('download finished')
-				break
-			}
-		})
-		await relaunch()
-	}
-}
-catch (e) {
-	console.error('Launcher Update process failed: ', e)
-}
 </script>

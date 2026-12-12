@@ -1,37 +1,53 @@
 <template>
 	<div>
-		<div class="w-max mx-auto my-4">
-			<UButton label="Auto detect all" color="secondary" @click="autoLocateGames" />
-		</div>
-		<div class="grid gap-4" style="grid-template-columns: 30px max-content auto max-content;">
-			<template v-for="(label, game) in GAME_LABELS" :key="game">
-				<UButton
-					:label="openStates[game] ? '-' : '+'" variant="ghost" color="neutral"
-					@click="toggleOpenState(game)"
-				/>
-				<span class="text-xl font-bold mr-2 my-auto">{{ label }} Path:</span>
-				<span class="my-auto">{{ settings.getPath({ game, folder: 'game', installIndex: -1 }) }}</span>
-				<UButton label="Select" class="w-max mr-0 ml-auto" @click="() => handleBaseDirPicker(game)" />
-				<template v-if="openStates[game]">
-					<div />
+		<section>
+			<h3 class="text-xl">
+				Paths
+			</h3>
+			<div class="w-max mx-auto my-4">
+				<UButton label="Auto detect all" color="secondary" @click="autoLocateGames" />
+			</div>
+			<div class="grid gap-4" style="grid-template-columns: 30px max-content auto max-content;">
+				<template v-for="(label, game) in GAME_LABELS" :key="game">
 					<UButton
-						label="Add Install" color="neutral" class="w-max ml-8"
-						@click="() => handleAddAdditionalInstall(game)"
+						:label="openStates[game] ? '-' : '+'" variant="ghost" color="neutral"
+						@click="toggleOpenState(game)"
 					/>
-					<div />
-					<div />
-					<template v-for="(install, idx) in settings.additionalInstalls[game]" :key="install.path">
+					<span class="text-xl font-bold mr-2 my-auto">{{ label }} Path:</span>
+					<span class="my-auto">{{ settings.getPath({ game, folder: 'game', installIndex: -1 }) }}</span>
+					<UButton label="Select" class="w-max mr-0 ml-auto" @click="() => handleBaseDirPicker(game)" />
+					<template v-if="openStates[game]">
 						<div />
-						<UBadge :label="install.version" class="w-max ml-auto mr-0" color="secondary" variant="outline" :ui="{ base: 'rounded-2xl' }" />
-						<span class="my-auto">{{ settings.getPath({ game, folder: 'game', installIndex: idx }) }}</span>
-						<UButton color="warning" label="Remove" @click="() => settings.removeAdditionalInstall(install.path, game)" />
+						<UButton
+							label="Add Install" color="neutral" class="w-max ml-8"
+							@click="() => handleAddAdditionalInstall(game)"
+						/>
+						<div />
+						<div />
+						<template v-for="(install, idx) in settings.additionalInstalls[game]" :key="install.path">
+							<div />
+							<UBadge :label="install.version" class="w-max ml-auto mr-0" color="secondary" variant="outline" :ui="{ base: 'rounded-2xl' }" />
+							<span class="my-auto">{{ settings.getPath({ game, folder: 'game', installIndex: idx }) }}</span>
+							<UButton color="warning" label="Remove" @click="() => settings.removeAdditionalInstall(install.path, game)" />
+						</template>
 					</template>
 				</template>
-			</template>
-		</div>
-		<div v-for="(label, game) in GAME_LABELS" :key="game" class="my-2">
-			<div class="flex justify-between my-8" />
-		</div>
+			</div>
+		</section>
+		<section class="my-12">
+			<h3 class="text-xl">
+				Launcher
+			</h3>
+			<div class="my-4">
+				<div class="flex items-center ml-4">
+					<span class="mr-4">Auto install updates on Launch</span>
+					<USwitch v-model="settings.enableAutoUpdates" />
+				</div>
+				<div v-if="updateAvailable" class="mt-4">
+					<UButton label="Install Update" @click="installUpdate" />
+				</div>
+			</div>
+		</section>
 	</div>
 </template>
 
@@ -57,6 +73,8 @@ const openStates = ref<Record<GameType, boolean>>({
 	sekiro: false,
 	nr: false,
 })
+
+const updateAvailable = inject<boolean>('update-available')
 
 async function gamePickerPathResult(game: GameType) {
 	return await open({
@@ -86,7 +104,7 @@ async function handleAddAdditionalInstall(game: GameType) {
 	}
 	console.log('Selected Path: ', path)
 	const basePath = normalizeBasePath(path)
-	settings.addAdditionalInstall(basePath, game)
+	await settings.addAdditionalInstall(basePath, game)
 }
 
 function toggleOpenState(game: GameType) {
@@ -130,5 +148,16 @@ function normalizeBasePath(rawPath: string) {
 	}
 	console.log('Base Path: ', basePath)
 	return basePath
+}
+
+async function installUpdate() {
+	const launcher = useLauncherUpdate()
+	const result = await launcher.tryUpdate(undefined, true)
+	if (result !== 0) {
+		toast.add({
+			color: 'error',
+			title: 'Update failed',
+		})
+	}
 }
 </script>
