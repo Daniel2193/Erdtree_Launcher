@@ -34,7 +34,9 @@ export default defineNuxtModule<ModuleOptions>({
 		tauriModules.forEach(({ module, prefix, importPath }) => {
 			Object.keys(module).filter(name => name !== 'default').forEach((name) => {
 				const prefixedName = `${options.prefix}${prefix}` || ''
-				const as = prefixedName ? prefixedName + capitalize(name) : name
+				const as = prefixedName
+					? prefixedName + capitalize(name)
+					: name
 				addImports({ from: importPath, name, as })
 			})
 		})

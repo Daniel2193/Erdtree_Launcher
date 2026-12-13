@@ -19,17 +19,25 @@ export default eslintConfig(
 			// 'style/comma-dangle': ['warn', 'never'],
 			// 'style/brace-style': ['warn', '1tbs'],
 			// 'style/arrow-parens': ['error', 'always'],
-			'vue/block-order': ['error', {
-				order: ['template', 'script', 'style'],
-			}],
-			'vue/script-indent': ['error', 'tab', {
-				baseIndent: 0,
-			}],
+			'vue/block-order': [
+				'error',
+				{
+					order: ['template', 'script', 'style'],
+				},
+			],
+			'vue/script-indent': [
+				'error',
+				'tab',
+				{
+					baseIndent: 0,
+				},
+			],
 			'vue/comma-dangle': ['warn', 'never'],
 			'antfu/top-level-function': 'off',
 			'antfu/if-newline': 'off',
 			'new-cap': 'off',
 			'node/prefer-global/process': ['off'],
+			'antfu/reasonable-newline': 'off',
 		},
 	},
 

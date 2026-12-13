@@ -98,7 +98,9 @@ function findValueForKey(key: string) {
 	}
 	const regex = new RegExp(`${key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*=\\s*(.+)[?:\\r?\\n|$]`, 'im')
 	const result = regex.exec(fileContent.value)
-	return result ? result[1] ?? '' : ''
+	return result
+		? result[1] ?? ''
+		: ''
 }
 
 function modifyValueForKey(key: string, newValue: string) {

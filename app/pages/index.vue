@@ -30,7 +30,6 @@ definePageMeta({
 	position: 1,
 })
 
-const settings = useSettingsStore()
 const store = useActiveGameStore()
 const items = computed(() => profileToDropdownProfile(store.value.availableProfiles.filter(p => !p.hidden)))
 const { modpackStates } = useModpacks()
@@ -45,5 +44,7 @@ const profiles = computed(() =>
 	}),
 )
 
-const uiClasses = computed(() => profiles.value.length > 6 ? { fieldset: 'grid grid-cols-2 gap-4' } : undefined)
+const uiClasses = computed(() => profiles.value.length > 6
+	? { fieldset: 'grid grid-cols-2 gap-4' }
+	: undefined)
 </script>

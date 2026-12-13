@@ -9,12 +9,3 @@
 		</Body>
 	</Html>
 </template>
-
-<script setup lang="ts">
-import { devtools } from '@vue/devtools'
-
-onMounted(async () => {
-	if (import.meta.dev)
-		await devtools.connect()
-})
-</script>

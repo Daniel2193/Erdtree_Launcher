@@ -91,7 +91,9 @@ async function buildMe3Profile() {
 	const profile: Me3Profile = {
 		profileVersion: 'v1',
 		savefile,
-		supports: [{ game: settings.currentGame }],
+		supports: [
+			{ game: settings.currentGame },
+		],
 		natives: modsToLoad.filter(m => m.mod_type === 'ME_DLL' || m.mod_type === 'SEAMLESS').map(m => ({ path: m.path })),
 		packages: modsToLoad.filter(m => m.mod_type === 'ME_DIR').map(m => ({ path: `${modsPath}/${m.id}` })),
 	}
@@ -151,7 +153,9 @@ async function launchMe3({ launchMode, noProfile, profilePathOverride }: Me3Laun
 	const game = settings.currentGame
 	const launcherPath = settings.getPath({ folder: 'launcherBase' })
 	const profilePath = profilePathOverride ?? `${launcherPath}/ME3/profiles/${profileFilename}`
-	const profileArgs = noProfile ? `-g ${game}` : `-p "${profilePath}"`
+	const profileArgs = noProfile
+		? `-g ${game}`
+		: `-p "${profilePath}"`
 	const exeArgs = `-e "${settings.getPath({ game, folder: 'game' })}\\${EXE_FILENAME[game]}"`
 	const process = Command.create('powershell', ['-NoProfile', '-Command', `& "${launcherPath}${getModLoader(game, 'ME3').binPath}" launch ${profileArgs} ${exeArgs}`])
 	await process.execute()
@@ -226,7 +230,11 @@ async function launchVanilla(online?: boolean) {
 		return
 	}
 	if (online) {
-		const process = Command.create('powershell', ['-NoProfile', '-Command', `& .\\${EXE_FILENAME[settings.currentGame]}.exe`.trim()], {
+		const process = Command.create('powershell', [
+			'-NoProfile',
+			'-Command',
+			`& .\\${EXE_FILENAME[settings.currentGame]}.exe`.trim(),
+		], {
 			cwd: settings.getPath({ folder: 'game' }),
 		})
 		await process.execute()
