@@ -44,5 +44,7 @@ const profiles = computed(() =>
 	}),
 )
 
-const uiClasses = computed(() => profiles.value.length > 6 ? { fieldset: 'grid grid-cols-2 gap-4' } : undefined)
+const uiClasses = computed(() => profiles.value.length > 6
+	? { fieldset: 'grid grid-cols-2 gap-4' }
+	: undefined)
 </script>

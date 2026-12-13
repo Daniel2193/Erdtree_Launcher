@@ -45,13 +45,15 @@ export const LAUNCH_MODE = {
 } as const
 
 export function getVanillaProfiles(game: GameType) {
-	const results: ModProfile[] = [{
-		name: 'Vanilla Online',
-		id: PROFILE_IDS.VANILLA_ONLINE,
-		mod_ids: [],
-		savefile: '',
-		locked: true,
-	}]
+	const results: ModProfile[] = [
+		{
+			name: 'Vanilla Online',
+			id: PROFILE_IDS.VANILLA_ONLINE,
+			mod_ids: [],
+			savefile: '',
+			locked: true,
+		},
+	]
 	if (getAllModLoaders(game).some(m => m.id === 'ME3')) {
 		results.push({
 			name: 'Vanilla Offline',

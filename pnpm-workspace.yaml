@@ -1,6 +1,11 @@
-onlyBuiltDependencies:
-  - '@parcel/watcher'
-  - electron
-  - esbuild
-  - unrs-resolver
-  - vue-demi
+minimumReleaseAgeExcludePrune: true
+trustPolicy: no-downgrade
+shellEmulator: true
+
+overrides:
+  '@nuxt/devtools': ^4.0.0
+
+allowBuilds:
+  core-js-pure: true
+  esbuild: true
+  vue-demi: true
